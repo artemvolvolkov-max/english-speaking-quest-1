@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="English Speaking Quest — интерактивная игра для тренировки устной речи." />
+  <title>English Speaking Quest</title>
+  <style>
+    :root{--ink:#17243a;--muted:#64748b;--blue:#4169e1;--purple:#7655d9;--mint:#dff8ef;--paper:#ffffff;--line:#e6eaf2;--bg:#f4f6fb;--gold:#ffcf70;--danger:#c94c55;--ok:#16845c}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 8% 5%,#e9eaff 0,transparent 28%),radial-gradient(circle at 95% 15%,#e2f8f0 0,transparent 24%),var(--bg)}
+    button,input{font:inherit}
+    .shell{width:min(920px,calc(100% - 28px));margin:28px auto 42px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}
+    .brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;font-size:21px;box-shadow:0 8px 18px #5468d833}
+    .tag{font-size:12px;color:#52617a;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 12px}
+    .panel{background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,4vw,36px);box-shadow:0 16px 48px #243a6410}
+    .hero{text-align:center;padding:12px 0 18px}
+    .hero .orb{width:78px;height:78px;margin:0 auto 15px;display:grid;place-items:center;border-radius:25px;background:linear-gradient(135deg,#e7eaff,#eee6ff);font-size:40px}
+    h1{font-size:clamp(28px,5vw,42px);line-height:1.08;margin:0 0 10px;letter-spacing:-1px}
+    h2{font-size:24px;margin:0 0 8px}
+    .sub{color:var(--muted);line-height:1.6;max-width:640px;margin:0 auto}
+    .rule-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+    .rule{padding:14px;border:1px solid var(--line);border-radius:16px;background:#fbfcff;text-align:left}
+    .rule strong{display:block;margin:7px 0 4px;font-size:14px}.rule span{font-size:13px;color:var(--muted);line-height:1.45}
+    .rule-icon{font-size:22px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+    .field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}
+    label{font-size:13px;font-weight:700;color:#35445d}
+    input{border:1px solid #dce2ed;background:#fff;border-radius:12px;padding:13px 14px;outline:none;color:var(--ink)}
+    input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4169e11a}
+    .btn{border:0;border-radius:13px;padding:13px 19px;font-weight:750;cursor:pointer;transition:transform .15s,filter .15s;display:inline-flex;justify-content:center;align-items:center;gap:8px}
+    .btn:hover{filter:brightness(1.04);transform:translateY(-1px)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .primary{color:white;background:linear-gradient(110deg,var(--blue),var(--purple));box-shadow:0 8px 20px #5b65d52b}
+    .soft{background:#edf1ff;color:#344bb1}.green{background:#e2f7ee;color:#126e50}.plain{background:#f2f4f8;color:#475569}.danger{background:#fff0f0;color:#a33d48}
+    .wide{width:100%;margin-top:18px}
+    .notice{font-size:12px;line-height:1.5;color:#758197;margin-top:14px;text-align:center}
+    .hidden{display:none!important}
+    .game-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+    .stats{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#f5f7fc;border:1px solid var(--line);padding:8px 11px;border-radius:12px;font-size:13px;color:#4b5870}.stat b{color:var(--ink)}
+    .progress{height:9px;background:#edf0f7;border-radius:20px;overflow:hidden;margin:12px 0 22px}.progress>div{height:100%;width:0;background:linear-gradient(90deg,#4c74e8,#8b63e6);border-radius:20px;transition:width .25s}
+    .task-card{border:1px solid #e6e9f2;border-radius:20px;padding:clamp(18px,4vw,28px);background:linear-gradient(145deg,#fff,#fbfbff)}
+    .task-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.level{font-size:12px;font-weight:800;padding:7px 10px;border-radius:999px;background:#f0ecff;color:#6745b5}.task-count{font-size:13px;color:var(--muted)}
+    .prompt{font-size:clamp(22px,4vw,30px);line-height:1.28;margin:0 0 12px;letter-spacing:-.4px}
+    .instruction{color:var(--muted);line-height:1.55;margin:0 0 18px}
+    .hintbox{border:1px dashed #c9c4ee;border-radius:14px;background:#f8f6ff;padding:13px 15px;color:#5a5085;font-size:13px;line-height:1.55;margin:14px 0}
+    .timer-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f5f7fc;border-radius:14px;padding:12px 14px;margin:14px 0}.timer-number{font-variant-numeric:tabular-nums;font-weight:850;font-size:22px;color:#485dca}
+    .record-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0}.record-light{width:10px;height:10px;background:#b9c1d0;border-radius:50%;display:inline-block}.record-light.live{background:#e34c58;box-shadow:0 0 0 5px #ffe4e5;animation:pulse 1s infinite}
+    @keyframes pulse{50%{box-shadow:0 0 0 8px #ffe4e5}}
+    .status{font-size:13px;color:var(--muted);line-height:1.5;flex:1;min-width:190px}
+    audio{width:100%;margin:8px 0 4px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .consent{font-size:12px;color:#798499;line-height:1.5;margin:18px 0 0}
+    .finish{text-align:center;padding:22px 0}.trophy{font-size:64px;margin-bottom:8px}.score{font-size:38px;font-weight:900;color:#4d5dcc;margin:14px 0}.finish-note{color:var(--muted);line-height:1.6;max-width:580px;margin:0 auto}
+    .tiny{font-size:11px;color:#8792a5;line-height:1.45}
+    @media(max-width:640px){.rule-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.top{align-items:flex-start}.tag{max-width:160px;text-align:center}.actions .btn{flex:1 1 42%}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="top">
+      <div class="brand"><div class="brand-mark">🎙️</div><span>LEARNING ARCADE</span></div>
+      <div class="tag">ENGLISH · GRADE 7</div>
+    </div>
+
+    <section id="welcome" class="panel">
+      <div class="hero">
+        <div class="orb">🗣️</div>
+        <h1>English Speaking Quest</h1>
+        <p class="sub">Пройди speaking-миссии, подготовь ответ и запиши его на английском. Каждая отправленная запись станет отдельным аудиофайлом для проверки учителем.</p>
+      </div>
+      <div class="rule-grid">
+        <div class="rule"><div class="rule-icon">🎲</div><strong>5 случайных миссий</strong><span>Игра выберет задания из набора из 8 карточек.</span></div>
+        <div class="rule"><div class="rule-icon">⏱️</div><strong>15 секунд на подготовку</strong><span>Можно открыть подсказку и продумать ответ.</span></div>
+        <div class="rule"><div class="rule-icon">🎧</div><strong>Запиши и проверь</strong><span>Прослушай запись, перезапиши её или отправь учителю.</span></div>
+      </div>
+      <h2>Регистрация участника</h2>
+      <p class="sub" style="text-align:left;margin:0">Заполни данные перед началом игры.</p>
+      <form id="studentForm" class="form-grid">
+        <div class="field"><label for="surname">Фамилия</label><input id="surname" maxlength="60" autocomplete="family-name" placeholder="Например, Иванов" required /></div>
+        <div class="field"><label for="firstName">Имя</label><input id="firstName" maxlength="60" autocomplete="given-name" placeholder="Например, Алексей" required /></div>
+        <div class="field full"><label for="className">Класс</label><input id="className" maxlength="20" placeholder="Например, 7А" required /></div>
+        <div class="field full"><button class="btn primary wide" type="submit">Начать speaking quest <span>→</span></button></div>
+      </form>
+      <p class="notice">Для демонстрации и тестирования вводи вымышленные данные. Реальные записи несовершеннолетних можно собирать только с разрешения школы и законных представителей.</p>
+    </section>
+
+    <section id="game" class="panel hidden">
+      <div class="game-head">
+        <div><h2 style="margin-bottom:4px">Твоя speaking-миссия</h2><div class="tiny" id="studentLabel"></div></div>
+        <div class="stats"><div class="stat">⭐ Баллы: <b id="score">0</b></div><div class="stat">📨 Отправлено: <b id="done">0/5</b></div></div>
+      </div>
+      <div class="progress"><div id="progressBar"></div></div>
+      <div class="task-card">
+        <div class="task-meta"><span class="level" id="level">LEVEL 1</span><span class="task-count" id="taskCount">Миссия 1 из 5</span></div>
+        <h3 class="prompt" id="prompt"></h3>
+        <p class="instruction" id="instruction"></p>
+        <div class="hintbox" id="hintBox"><b>💡 Подсказка:</b> <span id="hint"></span></div>
+        <div class="timer-row"><div><b>Время на подготовку</b><div class="tiny">Когда будешь готов, начинай запись.</div></div><div class="timer-number" id="prepTimer">00:15</div><button id="prepButton" class="btn soft" type="button">Начать отсчёт</button></div>
+        <div class="record-row"><span id="recordLight" class="record-light"></span><span class="status" id="recordStatus">Нажми «Начать запись» и разреши доступ к микрофону.</span><span class="tiny" id="recordClock">00:00 / 00:45</span></div>
+        <div class="actions">
+          <button id="recordButton" class="btn primary" type="button">⏺ Начать запись</button>
+          <button id="stopButton" class="btn danger" type="button" disabled>⏹ Остановить</button>
+        </div>
+        <audio id="audioPreview" controls class="hidden"></audio>
+        <div class="actions">
+          <button id="redoButton" class="btn plain" type="button" disabled>🔄 Записать заново</button>
+          <button id="uploadButton" class="btn green" type="button" disabled>📤 Отправить ответ</button>
+        </div>
+        <p class="consent">Запись создаётся в браузере. Она отправляется в папку Google Диска только после нажатия кнопки «Отправить ответ». Не закрывай страницу, пока не появится сообщение о завершении отправки.</p>
+      </div>
+    </section>
+
+    <section id="finish" class="panel hidden">
+      <div class="finish">
+        <div class="trophy">🏆</div>
+        <h1>Quest completed!</h1>
+        <div class="score"><span id="finalScore">0</span> / 50</div>
+        <p class="finish-note" id="finalText"></p>
+        <p class="finish-note" style="margin-top:12px">Важно: надпись об отправке означает, что браузер передал запрос. Проверьте, что все пять аудиофайлов действительно появились в папке Google Диска.</p>
+        <button id="restartButton" class="btn primary" type="button" style="margin-top:22px">Пройти ещё раз</button>
+      </div>
+    </section>
+
+    <p class="tiny" style="text-align:center;margin:15px 8px 0">English Speaking Quest · HTML + CSS + JavaScript + MediaRecorder</p>
+  </div>
+
+  <iframe name="uploadTarget" id="uploadTarget" class="hidden" title="upload response"></iframe>
+  <form id="uploadForm" class="hidden" method="POST" target="uploadTarget" enctype="application/x-www-form-urlencoded">
+    <input type="hidden" name="payload" id="payloadField" />
+  </form>
+
+  <script>
+    // ВСТАВЬ СЮДА URL веб-приложения Apps Script (адрес заканчивается на /exec).
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxu94u5YkP2BF4pCXxY58qgFfI0vk-IVwQtYs9rn-RVwdUHIlLYzvZ3A8ua-0IYmqJ-/exec";
+    const TOTAL_TASKS = 5;
+    const MAX_RECORD_SECONDS = 45;
+    const PREP_SECONDS = 15;
+
+    const taskBank = [
+      {level:"LEVEL 1 · WARM-UP",title:"Talk about your weekday routine.",instruction:"Расскажи о своём обычном учебном дне. Скажи не менее четырёх предложений и используй слова времени.",hint:"I usually get up at… / I go to school… / After school I… / In the evening I…"},
+      {level:"LEVEL 1 · WARM-UP",title:"What do you like doing in your free time?",instruction:"Расскажи о двух занятиях, которые тебе нравятся. Объясни почему.",hint:"I like reading because… / I love playing… / I enjoy listening to…"},
+      {level:"LEVEL 2 · CHALLENGE",title:"Describe your best friend’s after-school routine.",instruction:"Расскажи, что твой друг или подруга обычно делает после школы. Используй he или she и не менее трёх глаголов.",hint:"He gets home… / She does her homework… / He usually plays… / She sometimes watches…"},
+      {level:"LEVEL 2 · CHALLENGE",title:"How often do you help at home?",instruction:"Расскажи, какую домашнюю работу ты выполняешь и как часто. Используй минимум два наречия частотности.",hint:"I always… / I usually… / I sometimes… / I never…"},
+      {level:"LEVEL 2 · CHALLENGE",title:"Describe a family member’s typical day.",instruction:"Выбери одного члена семьи и расскажи о его или её обычном дне. Используй Present Simple.",hint:"My mum/dad… / He starts work… / She comes home… / In the evening…"},
+      {level:"LEVEL 3 · SPEAKING PRO",title:"Compare your weekdays and weekends.",instruction:"Назови два отличия между учебными днями и выходными. Постарайся использовать but и usually.",hint:"On weekdays I usually…, but at weekends I… / I don't have to… (если изучали эту конструкцию)."},
+      {level:"LEVEL 3 · SPEAKING PRO",title:"Talk about a hobby you want to try.",instruction:"Расскажи о хобби, которое хотел(а) бы попробовать. Объясни, что нужно делать и почему это интересно.",hint:"I want to try… / It looks… / I think it is… / I can do it with…"},
+      {level:"LEVEL 3 · SPEAKING PRO",title:"Give advice to a student who has a busy week.",instruction:"Дай три простых совета однокласснику, который очень занят. Используй You can… или You should… (если изучали should).",hint:"You can make a plan. / You can take breaks. / You should go to bed on time."}
+    ];
+
+    const $ = id => document.getElementById(id);
+    let student = null, tasks = [], taskIndex = 0, score = 0, stream = null, recorder = null;
+    let chunks = [], currentBlob = null, currentUrl = null, prepInterval = null, recordInterval = null;
+    let prepLeft = PREP_SECONDS, recordSeconds = 0, waitingForServer = false, pendingNonce = null;
+
+    function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+    function show(section){['welcome','game','finish'].forEach(id=>$(id).classList.toggle('hidden',id!==section));}
+    function fmt(s){return `00:${String(s).padStart(2,'0')}`;}
+    function cleanText(s){return String(s||'').trim();}
+
+    $('studentForm').addEventListener('submit',e=>{
+      e.preventDefault();
+      if(!SCRIPT_URL || SCRIPT_URL.includes('ВСТАВЬ_URL')){alert('Сначала настрой Apps Script: вставь URL веб-приложения в переменную SCRIPT_URL в начале кода.');return;}
+      student={surname:cleanText($('surname').value),firstName:cleanText($('firstName').value),className:cleanText($('className').value)};
+      if(!student.surname||!student.firstName||!student.className){alert('Заполни все три поля.');return;}
+      tasks=shuffle(taskBank).slice(0,TOTAL_TASKS);taskIndex=0;score=0;
+      $('studentLabel').textContent=`Участник: ${student.firstName} ${student.surname} · ${student.className}`;
+      updateStats();show('game');renderTask();
+    });
+
+    function updateStats(){ $('score').textContent=score; $('done').textContent=`${taskIndex}/${TOTAL_TASKS}`; $('progressBar').style.width=`${taskIndex/TOTAL_TASKS*100}%`; }
+    function clearTimers(){if(prepInterval)clearInterval(prepInterval);if(recordInterval)clearInterval(recordInterval);prepInterval=null;recordInterval=null;}
+    function resetRecording(){
+      clearTimers();
+      if(recorder && recorder.state==='recording'){try{recorder.stop();}catch(e){}}
+      if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+      chunks=[];currentBlob=null;
+      if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl=null;}
+      $('audioPreview').removeAttribute('src');$('audioPreview').classList.add('hidden');
+      $('recordLight').classList.remove('live');$('recordClock').textContent=`00:00 / ${fmt(MAX_RECORD_SECONDS)}`;
+      $('recordStatus').textContent='Нажми «Начать запись» и разреши доступ к микрофону.';
+      $('recordButton').disabled=false;$('stopButton').disabled=true;$('redoButton').disabled=true;$('uploadButton').disabled=true;
+      $('prepButton').disabled=false;prepLeft=PREP_SECONDS;$('prepTimer').textContent=fmt(prepLeft);recordSeconds=0;waitingForServer=false;
+    }
+    function renderTask(){
+      resetRecording();const t=tasks[taskIndex];
+      $('level').textContent=t.level;$('taskCount').textContent=`Миссия ${taskIndex+1} из ${TOTAL_TASKS}`;
+      $('prompt').textContent=t.title;$('instruction').textContent=t.instruction;$('hint').textContent=t.hint;
+      $('hintBox').classList.remove('hidden');$('prepTimer').textContent=fmt(PREP_SECONDS);updateStats();
+    }
+    $('prepButton').addEventListener('click',()=>{
+      if(prepInterval){clearInterval(prepInterval);prepInterval=null;$('prepButton').textContent='Продолжить отсчёт';return;}
+      $('prepButton').textContent='Пауза';
+      prepInterval=setInterval(()=>{prepLeft--; $('prepTimer').textContent=fmt(prepLeft);if(prepLeft<=0){clearInterval(prepInterval);prepInterval=null;$('prepButton').disabled=true;$('prepButton').textContent='Время вышло';}},1000);
+    });
+
+    async function getAudioOptions(){
+      const candidates=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
+      for(const type of candidates){if(window.MediaRecorder && MediaRecorder.isTypeSupported(type))return {mimeType:type,audioBitsPerSecond:48000};}
+      return {};
+    }
+    $('recordButton').addEventListener('click',async()=>{
+      try{
+        if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){throw new Error('Этот браузер не поддерживает запись аудио. Открой игру в актуальной версии Chrome или Edge.');}
+        stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        const options=await getAudioOptions();recorder=new MediaRecorder(stream,options);chunks=[];
+        recorder.ondataavailable=ev=>{if(ev.data && ev.data.size>0)chunks.push(ev.data);};
+        recorder.onstop=()=>{
+          currentBlob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
+          currentUrl=URL.createObjectURL(currentBlob);$('audioPreview').src=currentUrl;$('audioPreview').classList.remove('hidden');
+          $('recordStatus').textContent='Запись готова. Прослушай её; при необходимости запиши ответ заново.';
+          $('redoButton').disabled=false;$('uploadButton').disabled=false;
+          if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+        };
+        recorder.start();$('recordButton').disabled=true;$('stopButton').disabled=false;$('recordLight').classList.add('live');
+        $('recordStatus').textContent='Идёт запись… Говори чётко и не торопись.';recordSeconds=0;
+        recordInterval=setInterval(()=>{recordSeconds++;$('recordClock').textContent=`${fmt(recordSeconds)} / ${fmt(MAX_RECORD_SECONDS)}`;if(recordSeconds>=MAX_RECORD_SECONDS)stopRecording();},1000);
+      }catch(err){alert(err.message||'Не удалось включить микрофон. Проверь разрешение на использование микрофона в браузере.');}
+    });
+    function stopRecording(){
+      if(recordInterval){clearInterval(recordInterval);recordInterval=null;}
+      if(recorder && recorder.state==='recording')recorder.stop();
+      $('stopButton').disabled=true;$('recordButton').disabled=true;$('recordLight').classList.remove('live');
+    }
+    $('stopButton').addEventListener('click',stopRecording);
+    $('redoButton').addEventListener('click',()=>{resetRecording();$('recordStatus').textContent='Предыдущая запись удалена из этой сессии. Можешь записать новый ответ.';});
+
+    function toBase64(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(new Error('Не удалось подготовить аудиофайл.'));reader.readAsDataURL(blob);});}
+    function extensionFor(mime){if(mime.includes('mp4'))return 'm4a';if(mime.includes('ogg'))return 'ogg';if(mime.includes('wav'))return 'wav';return 'webm';}
+    $('uploadButton').addEventListener('click',async()=>{
+      if(!currentBlob || waitingForServer)return;
+      if(!SCRIPT_URL.startsWith('https://script.google.com/')){alert('Проверь SCRIPT_URL: нужен полный адрес веб-приложения Apps Script, который заканчивается на /exec.');return;}
+      try{
+        waitingForServer=true;$('uploadButton').disabled=true;$('redoButton').disabled=true;$('recordStatus').textContent='Подготавливаем аудиофайл и отправляем его в Google Drive…';
+        const base64=await toBase64(currentBlob);
+        if(base64.length>1800000)throw new Error('Файл слишком большой. Запиши более короткий ответ.');
+        const t=tasks[taskIndex];
+        pendingNonce=(window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now())+'_'+Math.random().toString(36).slice(2);
+        const payload={nonce:pendingNonce,surname:student.surname,firstName:student.firstName,className:student.className,taskNumber:taskIndex+1,taskTitle:t.title,createdAt:new Date().toISOString(),durationSeconds:recordSeconds,mimeType:currentBlob.type||'audio/webm',extension:extensionFor(currentBlob.type||'audio/webm'),audioBase64:base64};
+        $('payloadField').value=JSON.stringify(payload);$('uploadForm').action=SCRIPT_URL;
+        $('uploadForm').submit();
+        $('recordStatus').textContent='Файл отправляется в Google Drive…';
+        setTimeout(()=>{
+          if(waitingForServer){waitingForServer=false;pendingNonce=null;$('recordStatus').textContent='Ответ сервера не получен. Проверь папку Google Диска; если файла нет, попробуй отправить запись ещё раз.';$('uploadButton').disabled=false;$('redoButton').disabled=false;}
+        },20000);
+      }catch(err){waitingForServer=false;$('recordStatus').textContent=err.message;$('uploadButton').disabled=false;$('redoButton').disabled=false;}
+    });
+    window.addEventListener('message',event=>{
+      const result=event.data;
+      if(!result || result.type!=='SPEAKING_QUEST_UPLOAD' || !waitingForServer || result.nonce!==pendingNonce)return;
+      waitingForServer=false;pendingNonce=null;
+      if(result.ok){
+        score+=10;taskIndex++;updateStats();
+        $('recordStatus').textContent='Файл сохранён в Google Drive: '+result.fileName;
+        setTimeout(()=>{if(taskIndex<TOTAL_TASKS){renderTask();}else{showFinish();}},900);
+      }else{
+        $('recordStatus').textContent='Не удалось сохранить файл: '+(result.error||'неизвестная ошибка')+'. Попробуй ещё раз.';
+        $('uploadButton').disabled=false;$('redoButton').disabled=false;
+      }
+    });
+    function showFinish(){
+      clearTimers();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+      $('finalScore').textContent=score;$('progressBar').style.width='100%';
+      $('finalText').textContent=`Ты завершил(а) ${TOTAL_TASKS} speaking-миссий. В игре начислено ${score} баллов за отправленные запросы. Учитель сможет оценить произношение, грамматику и полноту устных ответов после проверки аудиофайлов в Google Drive.`;
+      show('finish');
+    }
+    $('restartButton').addEventListener('click',()=>{if(currentUrl)URL.revokeObjectURL(currentUrl);student=null;tasks=[];taskIndex=0;score=0;show('welcome');$('studentForm').reset();});
+  </script>
+</body>
+</html>
